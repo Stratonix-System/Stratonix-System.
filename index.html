@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stratonix System | La capa más alta de tu red</title>
+    <link rel="icon" type="image/jpeg" href="img/logo.JPG.jpg">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cloudflare.com">
+
+</head>
+<body>
+  <div class="redes-flotantes">
+  <!-- Instagram -->
+  <a href="https://instagram.com" target="_blank" class="btn-red instagram" aria-label="Instagram">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+    </svg>
+  </a>
+
+  <!-- Facebook -->
+  <a href="https://facebook.com" target="_blank" class="btn-red facebook" aria-label="Facebook">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+    </svg>
+  </a>
+</div>
+
+ <canvas id="red-3d"></canvas>
+ <script>
+    const canvas = document.getElementById('red-3d');
+    const ctx = canvas.getContext('2d');
+    let w, h, t = 0;
+
+    function ajustar() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', ajustar);
+    ajustar();
+
+    // Estrellas o partículas flotantes en el horizonte
+    const particulas = Array.from({ length: 45 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h * 0.65,
+      r: Math.random() * 1.8 + 0.5,
+      a: Math.random()
+    }));
+
+    function dibujar() {
+      // Fondo azul petróleo oscuro como en la imagen
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#07131a');
+      grad.addColorStop(0.5, '#0b222e');
+      grad.addColorStop(1, '#050d12');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Partículas luminosas
+      particulas.forEach(p => {
+        p.a += 0.02;
+        ctx.fillStyle = `rgba(108, 229, 216, ${0.3 + Math.sin(p.a) * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Malla 3D ondulada en perspectiva
+      const cols = 18;
+      const filas = 16;
+      const puntos = [];
+
+      for (let z = 0; z < filas; z++) {
+        const fila = [];
+        const prof = z / filas;
+        const escala = 0.25 + prof * 1.35;
+        const yBase = h * 0.36 + Math.pow(prof, 1.35) * (h * 0.72);
+
+        for (let x = -cols / 2; x <= cols / 2; x++) {
+          const onda = Math.sin(x * 0.45 + t) * 18 * prof + Math.cos(z * 0.5 + t * 0.8) * 14 * prof;
+          const px = w / 2 + x * (w / 11) * escala;
+          const py = yBase + onda;
+          fila.push({ x: px, y: py, prof });
+        }
+        puntos.push(fila);
+      }
+
+      // Líneas de conexión de la malla
+      for (let z = 0; z < filas; z++) {
+        for (let x = 0; x < puntos[z].length; x++) {
+          const p = puntos[z][x];
+          ctx.strokeStyle = `rgba(64, 224, 208, ${0.08 + p.prof * 0.35})`;
+          ctx.lineWidth = 0.6 + p.prof * 1.2;
+
+          if (x < puntos[z].length - 1) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(puntos[z][x + 1].x, puntos[z][x + 1].y);
+            ctx.stroke();
+          }
+          if (z < filas - 1) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(puntos[z + 1][x].x, puntos[z + 1][x].y);
+            ctx.stroke();
+          }
+
+          // Nodos brillantes en las intersecciones
+          if ((x + z) % 2 === 0) {
+            ctx.fillStyle = `rgba(108, 229, 216, ${0.25 + p.prof * 0.75})`;
+            ctx.shadowColor = '#6ce5d8';
+            ctx.shadowBlur = 10 * p.prof;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.2 + p.prof * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+
+      t += 0.015;
+      requestAnimationFrame(dibujar);
+    }
+    dibujar();
+
+
+  </script>
+    <!-- Barra de navegación -->
+    <header>
+       <a href="#inicio" class="logo-container">
+            <img src="img/logo.JPG.jpg" alt="Logo Stratonix System" class="logo-img">
+            <span class="logo-text">STRATONIX <span>SYSTEM</span></span>
+        </a>
+        <nav>
+            <a href="#inicio">Inicio</a>
+            <a href="#nosotros">Misión y Visión</a>
+            <a href="#servicios-soluciones">Servicios & Soluciones</a>
+            <a href="#objetivos">Objetivos</a>
+            <a href="#equipo">Equipo</a>
+            <a href="#juego-red">Simulador</a>
+        </nav>
+    </header>
+    <!-- Sección Principal (Hero) -->
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <span class="badge">LA CAPA MÁS ALTA DE TU RED</span>
+            <h1>El equipo detrás de tu red</h1>
+            <p class="subtitle">STRATONIX SUPPORT & MONITORING TEAM</p>
+            <p class="description">Una base más sólida para crecer: infraestructura confiable, acompañamiento especializado y visión de largo plazo para que la tecnología impulse el negocio.</p>
+            <a href="#nosotros" class="btn">Conoce más</a>
+        </div>
+    </section>
+
+<section id="servicios-soluciones" class="seccion-servicios">
+  <div class="contenedor">
+    
+    <!-- Encabezado de sección -->
+    <div class="encabezado-seccion">
+      <span class="subtitulo-verde">NUESTRO PORTAFOLIO</span>
+      <h2>SERVICIOS Y SOLUCIONES</h2>
+      <p>Optimizamos, aseguramos y monitoreamos la infraestructura de red de tu empresa para garantizar continuidad operativa y alto desempeño.</p>
+    </div>
+
+    <!-- Bloque 1: Servicios -->
+    <h3 class="titulo-categoria">Servicios Especializados</h3>
+    <div class="grid-tarjetas">
+      
+      <div class="tarjeta">
+        <h4>Diseño e Implementación LAN y Wi-Fi</h4>
+        <p>Despliegue de redes cableadas e inalámbricas empresariales de alto desempeño, baja latencia y cobertura optimizada.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h4>Monitoreo y Soporte 24/7</h4>
+        <p>Supervisión constante de dispositivos y enlaces críticos para maximizar el tiempo de actividad y reducir interrupciones.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h4>Diagnóstico y Auditoría de Red</h4>
+        <p>Análisis técnico especializado para detectar cuellos de botella, fallas de conectividad y oportunidades de mejora.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h4>Mantenimiento Preventivo y Correctivo</h4>
+        <p>Actualización, configuración y soporte continuo sobre equipos switching, routing y puntos de acceso.</p>
+      </div>
+
+    </div>
+
+    <!-- Bloque 2: Soluciones Tecnológicas -->
+    <h3 class="titulo-categoria">Soluciones Tecnológicas</h3>
+    <div class="grid-soluciones">
+      
+      <div class="tarjeta-solucion">
+        <span class="etiqueta">SEGURIDAD</span>
+        <h4>Firewall y Seguridad Perimetral</h4>
+        <p>Protección avanzada contra amenazas, control de tráfico y segmentación segura de la red corporativa.</p>
+      </div>
+
+      <div class="tarjeta-solucion">
+        <span class="etiqueta">CONECTIVIDAD</span>
+        <h4>Switching y Routing Empresarial</h4>
+        <p>Interconexión robusta de núcleo y borde con alta disponibilidad y escalabilidad para tu crecimiento.</p>
+      </div>
+
+      <div class="tarjeta-solucion">
+        <span class="etiqueta">CONTROL</span>
+        <h4>Monitoreo de Infraestructura</h4>
+        <p>Visibilidad en tiempo real del estado, rendimiento y consumo de ancho de banda de todos tus activos.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+<!-- 👇 JUEGO DE GESTIÓN DE REDES: NETOPS DEFENDER -->
+<style>
+  .netops-wrapper {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 20px;
+    text-align: center;
+    color: #ffffff;
+    position: relative;
+    z-index: 2;
+  }
+  .netops-badge {
+    background: rgba(56, 232, 181, 0.15);
+    color: #38e8b5;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .netops-wrapper h2 { margin: 12px 0 8px; font-size: 28px; }
+  .netops-wrapper p { color: #94a3b8; margin-bottom: 20px; }
+  .netops-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0d1924;
+    border: 1px solid rgba(56, 232, 181, 0.4);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    padding: 12px 24px;
+    font-family: monospace;
+    font-size: 15px;
+  }
+  .netops-hud strong { color: #38e8b5; }
+  .netops-canvas-box {
+    position: relative;
+    background: #070e14;
+    border: 1px solid rgba(56, 232, 181, 0.4);
+    overflow: hidden;
+  }
+  #canvas-netops {
+    display: block;
+    width: 100%;
+    height: 310px;
+  }
+  .controles-protocolos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    background: #0d1924;
+    border: 1px solid rgba(56, 232, 181, 0.4);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 16px;
+  }
+  .btn-proto {
+    background: #132332;
+    color: #ffffff;
+    border: 1px solid rgba(56, 232, 181, 0.5);
+    padding: 12px 8px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-proto span {
+    font-size: 10px;
+    color: #38e8b5;
+    font-weight: normal;
+  }
+  .btn-proto:hover {
+    background: #38e8b5;
+    color: #070e14;
+    transform: translateY(-2px);
+  }
+  .btn-proto:hover span { color: #070e14; }
+  .netops-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 14, 20, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .netops-overlay h3 { font-size: 24px; margin: 0 0 10px; color: #38e8b5; }
+  .netops-overlay p { max-width: 520px; margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
+  .btn-iniciar-netops {
+    background: #38e8b5;
+    color: #070e14;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-iniciar-netops:hover { background: #2dd4a3; }
+  .oculto-netops { display: none !important; }
+</style>
+
+<section id="juego-red" class="netops-wrapper">
+  <span class="netops-badge">DESAFÍO DE INGENIERÍA DE REDES</span>
+  <h2>NetOps Defender: Control de Tráfico</h2>
+  <p>Resuelve los eventos de red aplicando el protocolo correcto abajo antes de que lleguen al Core Switch.</p>
+
+  <div class="netops-hud">
+    <div>PAQUETES RESUELTOS: <strong id="netops-puntos">0</strong></div>
+    <div id="netops-feedback" style="color: #94a3b8;">Esperando tráfico...</div>
+    <div>ESTABILIDAD: <strong id="netops-vida" style="color: #38e8b5;">100%</strong></div>
+  </div>
+
+  <div class="netops-canvas-box">
+    <canvas id="canvas-netops"></canvas>
+
+    <div class="netops-overlay" id="netops-inicio">
+      <h3>¡Administra la Red Empresarial en Vivo!</h3>
+      <p>
+        Cuando veas un paquete acercándose al Switch, presiona el protocolo que lo soluciona:<br><br>
+        • <strong>Bucle Capa 2 / Broadcast Storm</strong> ➔ <em>Spanning Tree (STP)</em><br>
+        • <strong>Tráfico VLAN 10 ↔ VLAN 20</strong> ➔ <em>Inter-VLAN Routing</em><br>
+        • <strong>Múltiples VLANs entre Switches</strong> ➔ <em>802.1Q Trunk</em><br>
+        • <strong>Enlace Saturado (100% BW)</strong> ➔ <em>EtherChannel (LACP)</em><br>
+        • <strong>Destino Remoto Sin Ruta</strong> ➔ <em>Static Route</em>
+      </p>
+      <button class="btn-iniciar-netops" onclick="iniciarNetOps()">Iniciar Operación</button>
+    </div>
+
+    <div class="netops-overlay oculto-netops" id="netops-gameover">
+      <h3 style="color: #ef4444;">¡COLAPSO EN EL CORE SWITCH!</h3>
+      <p id="netops-resumen">Resolviste 0 incidentes de red.</p>
+      <button class="btn-iniciar-netops" onclick="iniciarNetOps()">Reiniciar Topología</button>
+    </div>
+  </div>
+
+  <div class="controles-protocolos">
+    <button class="btn-proto" onclick="aplicarProtocolo('STP')">
+      SPANNING TREE
+      <span>Cortar Bucle L2</span>
+    </button>
+    <button class="btn-proto" onclick="aplicarProtocolo('INTERVLAN')">
+      INTER-VLAN
+      <span>Comunicar VLANs</span>
+    </button>
+    <button class="btn-proto" onclick="aplicarProtocolo('TRUNK')">
+      802.1Q TRUNK
+      <span>Etiquetar Tramas</span>
+    </button>
+    <button class="btn-proto" onclick="aplicarProtocolo('ETHERCHANNEL')">
+      ETHERCHANNEL
+      <span>Sumar Ancho Banda</span>
+    </button>
+    <button class="btn-proto" onclick="aplicarProtocolo('STATIC')">
+      STATIC ROUTE
+      <span>Enrutar Subred</span>
+    </button>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const canvas = document.getElementById('canvas-netops');
+    const ctx = canvas.getContext('2d');
+    let ancho, alto;
+    let eventos = [];
+    let ondas = [];
+    let puntos = 0;
+    let estabilidad = 100;
+    let jugando = false;
+    let animId;
+    let ultimoSpawn = 0;
+
+    const tiposIncidentes = [
+      { id: 'STP', titulo: 'BUCLE CAPA 2', sub: 'Tormenta Broadcast', color: '#ef4444' },
+      { id: 'INTERVLAN', titulo: 'VLAN 10 ➔ VLAN 20', sub: 'Sin Gateway', color: '#38bdf8' },
+      { id: 'TRUNK', titulo: 'MULTI-VLAN SW1-SW2', sub: 'Trama sin etiqueta', color: '#a855f7' },
+      { id: 'ETHERCHANNEL', titulo: 'ENLACE SATURADO', sub: 'Cuello de botella', color: '#f59e0b' },
+      { id: 'STATIC', titulo: 'SUBRED REMOTA', sub: 'Ruta desconocida', color: '#38e8b5' }
+    ];
+
+    function ajustar() {
+      ancho = canvas.width = canvas.parentElement.clientWidth;
+      alto = canvas.height = 310;
+    }
+    window.addEventListener('resize', ajustar);
+    ajustar();
+
+    window.iniciarNetOps = function() {
+      ajustar();
+      eventos = [];
+      ondas = [];
+      puntos = 0;
+      estabilidad = 100;
+      jugando = true;
+      actualizarMarcador('Monitoreando enlaces...', '#94a3b8');
+      document.getElementById('netops-inicio').classList.add('oculto-netops');
+      document.getElementById('netops-gameover').classList.add('oculto-netops');
+      cancelAnimationFrame(animId);
+      crearEvento();
+      loop(0);
+    };
+
+    function actualizarMarcador(msg, color) {
+      document.getElementById('netops-puntos').innerText = puntos;
+      const vidEl = document.getElementById('netops-vida');
+      vidEl.innerText = estabilidad + '%';
+      vidEl.style.color = estabilidad > 40 ? '#38e8b5' : '#ef4444';
+      const fb = document.getElementById('netops-feedback');
+      fb.innerText = msg;
+      fb.style.color = color;
+    }
+
+    function crearEvento() {
+      const base = tiposIncidentes[Math.floor(Math.random() * tiposIncidentes.length)];
+      const velocidadBase = 1.15 + (puntos * 0.04);
+      eventos.push({
+        x: -130,
+        y: 55 + Math.random() * (alto - 110),
+        anchoBox: 155,
+        altoBox: 48,
+        vel: Math.min(velocidadBase, 3.2),
+        ...base
+      });
+    }
+
+    window.aplicarProtocolo = function(protocoloId) {
+      if (!jugando || eventos.length === 0) return;
+
+      let indiceEncontrado = -1;
+      let maxX = -999;
+
+      for (let i = 0; i < eventos.length; i++) {
+        if (eventos[i].id === protocoloId && eventos[i].x > maxX) {
+          maxX = eventos[i].x;
+          indiceEncontrado = i;
+        }
+      }
+
+      if (indiceEncontrado !== -1) {
+        const ev = eventos[indiceEncontrado];
+        ondas.push({ x: ev.x + ev.anchoBox / 2, y: ev.y, r: 10, alpha: 1, color: '#38e8b5' });
+        eventos.splice(indiceEncontrado, 1);
+        puntos++;
+        actualizarMarcador(`✔ ${protocoloId} aplicado con éxito`, '#38e8b5');
+        if (eventos.length === 0) crearEvento();
+      } else {
+        estabilidad = Math.max(0, estabilidad - 10);
+        actualizarMarcador(`✖ ${protocoloId} no corresponde al tráfico activo`, '#ef4444');
+        revisarDerrota();
+      }
+    };
+
+    function revisarDerrota() {
+      if (estabilidad <= 0) {
+        jugando = false;
+        document.getElementById('netops-resumen').innerText =
+          `Lograste resolver ${puntos} incidentes de red antes de la caída.`;
+        document.getElementById('netops-gameover').classList.remove('oculto-netops');
+      }
+    }
+
+    function loop(tiempo) {
+      if (!jugando) return;
+      ctx.clearRect(0, 0, ancho, alto);
+
+      ctx.strokeStyle = 'rgba(56, 232, 181, 0.07)';
+      ctx.lineWidth = 1;
+      for (let y = 40; y < alto; y += 45) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(ancho, y);
+        ctx.stroke();
+      }
+
+      const zonaSwitch = ancho - 70;
+      ctx.fillStyle = 'rgba(19, 35, 50, 0.95)';
+      ctx.fillRect(zonaSwitch, 0, 70, alto);
+      ctx.strokeStyle = '#38e8b5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(zonaSwitch, 0);
+      ctx.lineTo(zonaSwitch, alto);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(zonaSwitch + 38, alto / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#38e8b5';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('CORE SWITCH L3', 0, 0);
+      ctx.restore();
+
+      const intervalo = Math.max(1500, 2900 - puntos * 70);
+      if (tiempo - ultimoSpawn > intervalo) {
+        crearEvento();
+        ultimoSpawn = tiempo;
+      }
+
+      for (let i = eventos.length - 1; i >= 0; i--) {
+        const ev = eventos[i];
+        ev.x += ev.vel;
+
+        ctx.fillStyle = '#0f1c29';
+        ctx.strokeStyle = ev.color;
+                ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(ev.x, ev.y - ev.altoBox / 2, ev.anchoBox, ev.altoBox, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(ev.titulo, ev.x + ev.anchoBox / 2, ev.y - 4);
+
+        ctx.fillStyle = ev.color;
+        ctx.font = '10px monospace';
+        ctx.fillText(ev.sub, ev.x + ev.anchoBox / 2, ev.y + 12);
+
+        if (ev.x + ev.anchoBox >= zonaSwitch) {
+          ondas.push({ x: zonaSwitch, y: ev.y, r: 15, alpha: 1, color: '#ef4444' });
+          eventos.splice(i, 1);
+          estabilidad = Math.max(0, estabilidad - 20);
+          actualizarMarcador(`⚠ ¡Paquete ${ev.titulo} impactó el Switch!`, '#ef4444');
+          revisarDerrota();
+        }
+      }
+
+      for (let i = ondas.length - 1; i >= 0; i--) {
+        const o = ondas[i];
+        o.r += 2.5;
+        o.alpha -= 0.04;
+        if (o.alpha <= 0) {
+          ondas.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = o.color;
+        ctx.globalAlpha = o.alpha;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      animId = requestAnimationFrame(loop);
+    }
+  })();
+</script>
+
+    <!-- Misión, Visión y Valores -->
+    <section id="nosotros" class="container">
+        <div class="grid-2">
+            <div class="card highlight-orange">
+                <h2>Nuestra Misión</h2>
+                <p>Brindamos soporte especializado para asegurar el correcto funcionamiento, configuración y mantenimiento de toda su infraestructura tecnológica y de redes.</p>
+            </div>
+            <div class="card">
+                <h2>Nuestra Visión</h2>
+                <p>Llegar a ser para el año 2030 la compañía preferida en Colombia por nuestra excelencia en la gestión de redes y espacios tecnológicos.</p>
+            </div>
+        </div>
+
+        <div class="valores-box">
+            <h3>Nuestros Valores</h3>
+            <div class="valores-list">
+                <span class="valor-tag">Innovación</span>
+                <span class="valor-tag">Confiabilidad</span>
+                <span class="valor-tag">Excelencia operativa</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dirección Estratégica (Objetivos) -->
+    <section id="objetivos" class="bg-dark-alt">
+        <div class="container">
+            <p class="section-tag">DIRECCIÓN ESTRATÉGICA</p>
+            <h2>Objetivos que convierten la tecnología en ventaja</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Objetivo General</h3>
+                    <ul>
+                        <li>Brindar soluciones integrales de gestión de redes y data centers que garanticen seguridad, disponibilidad, eficiencia y continuidad operativa.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Objetivos Específicos</h3>
+                    <ul>
+                        <li>Diseñar e implementar redes LAN y Wi-Fi de alto desempeño, con baja latencia y seguridad avanzada.</li>
+                        <li>Monitorear y mantener redes y dispositivos para maximizar el tiempo de actividad y reducir interrupciones.</li>
+                        <li>Innovar en tecnologías de redes y seguridad, fortaleciendo alianzas con proveedores estratégicos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Equipo de Trabajo -->
+    <section id="equipo" class="container">
+        <p class="section-tag">NUESTRO EQUIPO</p>
+        <h2>Equipo de trabajo</h2>
+        
+        <div class="team-grid">
+            <div class="team-card">
+                <div class="avatar">JS</div>
+                <h3>Juan Sandoval</h3>
+                <p>Analista de Seguridad de Redes / Ciberseguridad</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">DA</div>
+                <h3>David Arias</h3>
+                <p>Ingeniero de Soporte Técnico</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">LM</div>
+                <h3>Lizette Meneses</h3>
+                <p>Gestión de la calidad de los datos</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">SS</div>
+                <h3>Sebastián Sierra</h3>
+                <p>Director o Coordinador de Infraestructura / Redes</p>
+            </div>
+
+            <div class="team-card">
+                <div class="avatar">DD</div>
+                <h3>Duvan Diaz</h3>
+                <p>Arquitecto de Redes</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer>
+        <p>&copy; 2026 Stratonix System - Todos los derechos reservados.</p>
+    </footer>
+
+    <section id="testimonios" class="testimonios-compacto">
+  <div class="contenedor-compacto">
+    
+    <div class="cabecera-compacta">
+      <span class="tag-mini">TESTIMONIOS</span>
+      <h3>Lo que dicen nuestros clientes</h3>
+    </div>
+
+    <div class="fila-testimonios">
+      
+      <div class="card-mini">
+        <p class="cita-mini">"Stratonix System ha sido clave para la estabilidad de nuestra red; destaco su compromiso y calidad."</p>
+        <div class="autor-mini">
+          <div class="logo-mini">
+            <img src="img/cliente1.png" alt="Cliente 1">
+          </div>
+          <div>
+            <span class="estrellas-mini">★★★★★</span>
+            <h5>Empresa Aliada 1</h5>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-mini">
+        <p class="cita-mini">"Toda nuestra red está monitoreada con ellos. Stratonix System nos brinda tranquilidad y respaldo."</p>
+        <div class="autor-mini">
+          <div class="logo-mini">
+            <img src="img/cliente2.png" alt="Cliente 2">
+          </div>
+          <div>
+            <span class="estrellas-mini">★★★★★</span>
+            <h5>Empresa Aliada 2</h5>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-mini">
+        <p class="cita-mini">"Los recomiendo por su dominio técnico; tenemos satisfacción plena con las soluciones implementadas."</p>
+        <div class="autor-mini">
+          <div class="logo-mini">
+            <img src="img/cliente3.png" alt="Cliente 3">
+          </div>
+          <div>
+            <span class="estrellas-mini">★★★★★</span>
+            <h5>Empresa Aliada 3</h5>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+    <!-- Botón flotante de WhatsApp -->
+    <a href="https://wa.me" class="whatsapp-btn" target="_blank" title="Contáctanos por WhatsApp">
+        <span class="whatsapp-badge">1</span>
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="#ffffff">
+            <path d="M16 2C8.28 2 2 8.28 2 16c0 2.47.65 4.88 1.88 7L2 30l7.19-1.85C11.24 29.36 13.6 30 16 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm7.76 19.64c-.33.93-1.91 1.78-2.64 1.89-.68.1-1.54.15-2.49-.15-.58-.18-1.32-.43-2.27-.84-3.99-1.72-6.6-5.74-6.8-6.01-.2-.27-1.62-2.16-1.62-4.12 0-1.96 1.03-2.92 1.39-3.32.36-.4.79-.5 1.06-.5.26 0 .53 0 .76.01.24.01.57-.09.89.68.33.79 1.12 2.74 1.22 2.94.1.2.17.43.03.7-.13.27-.2.43-.4.66-.2.23-.42.51-.6.69-.2.2-.41.41-.18.81.23.4 1.03 1.7 2.21 2.75 1.52 1.35 2.8 1.77 3.2 1.97.4.2.63.17.86-.1.23-.27 1-1.16 1.26-1.56.27-.4.53-.33.9-.2.36.13 2.31 1.09 2.71 1.29.4.2.66.3.76.46.1.17.1.96-.23 1.89z"/>
+        </svg>
+    </a>
+<div class="metricas-hero">
+  <div class="metrica-item">
+    <span class="numero-destacado">99.9%</span>
+    <span class="texto-metrica">Disponibilidad de Red</span>
+  </div>
+  <div class="metrica-item">
+    <span class="numero-destacado">24/7</span>
+    <span class="texto-metrica">Monitoreo Continuo</span>
+  </div>
+  <div class="metrica-item">
+    <span class="numero-destacado">&lt; 15 min</span>
+    <span class="texto-metrica">Tiempo de Respuesta</span>
+  </div>
+</div>
+
+</body>
+</html>
